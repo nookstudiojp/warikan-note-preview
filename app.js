@@ -201,7 +201,7 @@ function memberView(group) {
         <p id="member-error" class="field-error" role="alert" hidden></p>
       </form>
       <div class="list">${group.members.map(member => `<div class="item row"><strong>${memberTag(group, member.id)}</strong>
-        ${button('member-edit', '名前を変更', member.id)}</div>`).join('') || '<p class="muted">一緒に割り勘する人を登録しよう。</p>'}</div>
+        ${button('member-edit', '名前を変更', member.id)}</div>`).join('') || '<p class="muted">上の欄に名前を入力して「追加」を押してください。</p>'}</div>
     </section>`;
 }
 
@@ -212,7 +212,7 @@ function manageView(group, result) {
         <strong>${escape(payment.name)} · ${yen(payment.amount)}</strong><br>
         <small>立て替え ${memberTag(group, payment.payer)} ／ 対象 ${payment.participants.map(id => memberTag(group, id)).join('、')}</small>
       </div><div class="actions">${button('payment-edit', '編集', payment.id)}${button('payment-delete', '削除', payment.id, 'danger')}</div></div>`).join('') ||
-      emptyState('manage', group.members.length ? '最初の支払いを記録しよう。' : '上の入力欄からメンバーを追加しよう。')}</div>
+      emptyState('manage', group.members.length ? '右下の「＋」から最初の支払いを記録してください。' : '「メンバー管理」で割り勘する人を追加してください。')}</div>
     </section>
     ${button('payment-add', '＋', '', 'primary payment-fab', 'aria-label="支払いを追加"' + (group.members.length ? '' : ' disabled'))}
     <section class="panel"><h2>メンバー別の金額</h2>
@@ -269,7 +269,7 @@ function resultView(group, { total, balances, transfers, adjustment }, readOnly 
           'aria-label="' + escape(transferText(group, transfer) + (settled ? 'の支払い済みを取り消す' : 'を支払い済みにする')) + '"')}
       </div>`;
     }).join('') || emptyState('result',
-      group.payments.length ? '全員の差額は0円です。送金は不要です。' : '支払いが登録されていません。',
+      group.payments.length ? '全員の差額は0円です。送金は不要です。' : '「支払い」画面で支払いを追加すると、ここに精算結果が表示されます。',
       group.payments.length || readOnly ? '' : button('manage', '支払い画面を開く', '', 'primary'))}
     <div class="result-actions">${button('copy', '結果をコピー', '', 'primary', group.payments.length ? '' : 'disabled')}
       ${enabled('image') ? button('result-image', '画像で保存') : ''}
@@ -333,7 +333,7 @@ function editName(title, initial, handler) {
 function editPayment(group, payment) {
   openEditor(payment ? '支払いを編集' : '支払いを追加', `
     <label class="field">支払いの名前<input name="name" required maxlength="50" value="${escape(payment?.name ?? '')}"></label>
-    <label class="field">金額（円）<input name="amount" inputmode="numeric" pattern="[0-9]+" required value="${payment?.amount ?? ''}"></label>
+    <label class="field">金額（円）<input name="amount" inputmode="numeric" enterkeyhint="next" pattern="[0-9]+" required value="${payment?.amount ?? ''}"></label>
     <label class="field">支払った人<select name="payer">${group.members.map(member =>
       `<option value="${escape(member.id)}" ${payment?.payer === member.id ? 'selected' : ''}>${escape(member.name)}</option>`).join('')}</select></label>
     <fieldset><legend>負担する対象者</legend>${group.members.map((member, index) => {
@@ -402,6 +402,11 @@ async function copyText(message, label) {
 }
 
 document.querySelector('#cancel').addEventListener('click', () => editor.close());
+form.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.isComposing || event.target.name !== 'amount') return;
+  event.preventDefault();
+  if (event.target.reportValidity()) form.elements.namedItem('payer')?.focus();
+});
 form.addEventListener('submit', event => {
   event.preventDefault();
   if (!applyEdit) return;
