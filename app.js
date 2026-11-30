@@ -161,7 +161,7 @@ function render(focus = false) {
       (view === 'manage' ? memberBalances(group, result) + paymentHistoryView(group) : resultView(group, result));
   }
   if (group) {
-    screen.insertAdjacentHTML('beforeend', button('payment-add', '＋', '', 'primary payment-fab',
+    screen.insertAdjacentHTML('beforeend', button('payment-add', '＋ 支払いを追加', '', 'primary payment-fab',
       'aria-label="支払いを追加"' + (group.members.length ? '' : ' disabled')));
   }
   if (focus) {
@@ -219,7 +219,7 @@ function groupOverview(group) {
       <h2>精算方法</h2>
       ${transferCount(result.transfers)}
       ${result.transfers.map(transfer => `<div class="overview-transfer">
-        <span>${escape(nameOf(group, transfer.from))} → ${escape(nameOf(group, transfer.to))}</span>
+        <span>${escape(nameOf(group, transfer.from))} から ${escape(nameOf(group, transfer.to))} へ</span>
         <strong>${yen(transfer.amount)}</strong>
       </div>`).join('') || '<p class="muted">送金はありません。</p>'}
     </section>` + memberBalances(group, result) + paymentHistoryView(group, false);

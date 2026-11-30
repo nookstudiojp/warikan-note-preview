@@ -1,11 +1,12 @@
 :root {
   color-scheme: light;
-  --cream: #f6f5f0;
+  --cream: #fdfaf2;
   --ink: #191714;
   --lime: #c5f631;
   --paper: #fff;
-  --muted: #62594d;
+  --muted: #8a8172;
   --line: #e8dfcf;
+  --amount-size: clamp(24px, 6.7vw, 28px);
   --shadow: 0 2px 6px #1917140d;
   --width: 480px;
   font-family: system-ui, -apple-system, "Hiragino Sans", Meiryo, sans-serif;
@@ -424,3 +425,53 @@ body { background: var(--cream); }
 .payment-preview { margin: .75rem 0 1rem; padding: .75rem; background: var(--cream); border-radius: 8px; }
 .payment-preview > div { display: flex; justify-content: space-between; gap: .5rem; padding-top: .35rem; }
 .payment-preview strong { font-variant-numeric: tabular-nums; }
+
+/* Statement layout */
+body, .top, .bottom-tabs, dialog, .hero-metrics > div { background: var(--cream); }
+button, .primary, .help-link {
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+}
+button.tab, button.title-link, .tutorial-banner button { border: 0; }
+button.tab[aria-current="page"] .tab-icon { background: #eee9df; }
+.danger { color: #952d26; }
+.group-hero, .transfer, .overview-transfer {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+}
+.group-hero { border: 0; padding: 0; margin: 0 0 20px; }
+.group-hero h1 { font-size: 1rem; color: var(--muted); letter-spacing: .1em; }
+.hero-metrics > div { padding: 0; }
+.hero-metrics span, .result-total small, .balance-data small {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .15em;
+}
+.hero-metrics strong, .result-total strong, .transfer-amount, .overview-transfer strong {
+  font-size: var(--amount-size);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.overview-settlement, .results { border-top: 2px solid var(--lime); padding-top: 20px; }
+.overview-transfer, .transfer { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.overview-transfer { grid-template-columns: 1fr; gap: .25rem; }
+.transfer-route { display: flex; flex-wrap: wrap; font-size: 1rem; font-weight: 600; }
+.route-arrow { width: auto; height: auto; background: transparent; color: var(--ink); }
+.transfer-amount span { font-size: inherit; margin: 0; }
+.panel, .card { margin-top: 20px; }
+.payment-fab {
+  left: 50%;
+  right: auto;
+  width: min(calc(100% - 2rem), calc(var(--width) - 2rem));
+  height: 50px;
+  transform: translateX(-50%);
+  background: var(--cream);
+  box-shadow: none;
+  font-size: 1rem;
+}
+.payment-fab:active:not(:disabled) { transform: translate(-50%, 1px); }
