@@ -276,7 +276,7 @@ function resultView(group, { total, balances, transfers, adjustment }, readOnly 
       group.payments.length || readOnly ? '' : button('manage', '支払い画面を開く', '', 'primary'))}
     <div class="result-actions">${button('copy', '結果をコピー', '', 'primary', group.payments.length ? '' : 'disabled')}
       ${enabled('image') ? button('result-image', '画像で保存') : ''}
-      ${enabled('share') && !readOnly ? button('share', '共有リンクをコピー') : ''}</div>
+      ${enabled('share') && !readOnly ? button('share', '共有リンクをコピー') + button('share-qr', 'QRで共有') : ''}</div>
     ${enabled('share') && !readOnly ? '<p class="rule"><small>共有リンクにはメンバー名と支払い明細が含まれます。</small></p>' : ''}
     </section>${breakdown(group, balances)}`;
 }
@@ -564,6 +564,28 @@ form.addEventListener('input', event => {
   }
 });
 
+function currentShareLink(group) {
+  return shareLink({
+    ...group,
+    rounding: enabled('rounding') ? group.rounding : 1,
+    paidTransfers: enabled('paid') ? group.paidTransfers : [],
+    payments: enabled('weights') ? group.payments : group.payments.map(({ weights, ...payment }) => payment)
+  });
+}
+
+function showShareQr(url) {
+  const matrix = encodeShareQr(url);
+  const quietZone = 4;
+  const size = matrix.length + quietZone * 2;
+  const cells = matrix.flatMap((row, y) => row.flatMap((dark, x) =>
+    dark ? [`M${x + quietZone} ${y + quietZone}h1v1h-1z`] : [])).join('');
+  openEditor('QRで共有', `<svg class="share-qr" viewBox="0 0 ${size} ${size}" role="img"
+    aria-label="グループ共有用QRコード" shape-rendering="crispEdges">
+    <rect width="${size}" height="${size}" fill="white"/>
+    <path d="${cells}" fill="black"/>
+    </svg><p class="rule">別の端末のカメラで読み取ると、共有リンクを開けます。</p>`);
+}
+
 function handleAction(event) {
   const control = event.target.closest('button[data-action]');
   if (!control) return;
@@ -632,10 +654,15 @@ function handleAction(event) {
       if (enabled('image')) saveResultImage(group, settlementFor(group)).catch(error => notify(error.message));
       break;
     case 'share':
+    case 'share-qr':
       if (!enabled('share')) break;
-      try { copyText(shareLink({ ...group, rounding: enabled('rounding') ? group.rounding : 1,
-        paidTransfers: enabled('paid') ? group.paidTransfers : [],
-        payments: enabled('weights') ? group.payments : group.payments.map(({ weights, ...payment }) => payment) }), '共有リンク'); } catch (error) { notify(error.message); }
+      try {
+        const url = currentShareLink(group);
+        if (action === 'share-qr') showShareQr(url);
+        else copyText(url, '共有リンク');
+      } catch (error) {
+        notify(error.message);
+      }
       break;
     case 'copy': copyResult(group); break;
   }

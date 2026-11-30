@@ -403,3 +403,5 @@ body { background: var(--cream); }
 .help-steps { padding-left: 1.35rem; line-height: 1.7; }
 .help-steps > li { margin-bottom: .65rem; }
 .help-steps ul { padding-left: 1.15rem; }
+
+.share-qr { display: block; width: min(100%, 360px); height: auto; margin: 0 auto; }
