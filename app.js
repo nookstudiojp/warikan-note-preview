@@ -726,12 +726,16 @@ settingsButton.addEventListener('click', () => {
   openEditor('追加機能の設定', `<fieldset class="feature-options"><legend>使いたい機能</legend>
     ${Object.entries(featureLabels).map(([key, label]) =>
       `<label class="check"><input type="checkbox" name="${key}" ${enabled(key) ? 'checked' : ''}>${label}</label>`).join('')}
-    </fieldset>`, data => {
+    </fieldset>${sharedGroup ? '' : `<fieldset class="backup-options"><legend>データのバックアップ</legend>
+      <button type="button" id="backup-export">JSONを書き出す</button>
+      <label class="field">JSONを読み込む<input type="file" id="backup-import" accept=".json,application/json"></label>
+    </fieldset>`}`, data => {
     const next = Object.fromEntries(Object.keys(featureLabels).map(key => [key, data.has(key)]));
     localStorage.setItem(settingsKey, JSON.stringify(next));
     features = next;
     if (location.hash.startsWith(sharePrefix)) location.reload();
   });
+  if (!sharedGroup) bindBackupControls();
 });
 
 if (sharedGroup) {

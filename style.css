@@ -483,3 +483,7 @@ button.tab[aria-current="page"] .tab-icon { background: #eee9df; }
 .payment-fab:active:not(:disabled) { transform: translate(-50%, 1px); }
 
 .wrap h1, .wrap h2, dialog h2, .brand strong { font-weight: 600; }
+
+.backup-options { padding: .75rem; }
+.backup-options .field { margin: .75rem 0 0; }
+.backup-options input { width: 100%; }
