@@ -729,7 +729,10 @@ settingsButton.addEventListener('click', () => {
     </fieldset>${sharedGroup ? '' : `<fieldset class="backup-options"><legend>データのバックアップ</legend>
       <button type="button" id="backup-export">JSONを書き出す</button>
       <label class="field">JSONを読み込む<input type="file" id="backup-import" accept=".json,application/json"></label>
-    </fieldset>`}`, data => {
+    </fieldset>`}${'serviceWorker' in navigator ? `<fieldset class="backup-options"><legend>アプリの更新</legend>
+      <button type="button" id="pwa-check">更新を確認</button>
+      <p id="pwa-status" class="rule" role="status"></p>
+    </fieldset>` : ''}`, data => {
     const next = Object.fromEntries(Object.keys(featureLabels).map(key => [key, data.has(key)]));
     localStorage.setItem(settingsKey, JSON.stringify(next));
     features = next;

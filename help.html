@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FDFAF2">
+<meta name="theme-color" content="#191714">
 <title>使い方 | ワリカンノート</title>
 <link rel="icon" type="image/png" href="app-icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ワリカンノート">
 <link rel="stylesheet" href="style.css">
+<script defer src="pwa.js"></script>
 </head>
 <body>
 <header class="top">
@@ -16,6 +23,7 @@
     <a class="help-button help-link" href="index.html">アプリに戻る</a>
   </div>
 </header>
+<aside class="wrap pwa-update" id="pwa-update" aria-label="アプリの更新" hidden><span>新しいバージョンがあります</span><button type="button" id="pwa-apply">更新</button></aside>
 <main class="wrap">
   <h1>使い方</h1>
   <section class="panel">

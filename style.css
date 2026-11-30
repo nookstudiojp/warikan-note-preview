@@ -487,3 +487,15 @@ button.tab[aria-current="page"] .tab-icon { background: #eee9df; }
 .backup-options { padding: .75rem; }
 .backup-options .field { margin: .75rem 0 0; }
 .backup-options input { width: 100%; }
+
+.pwa-update:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pwa-update button { flex: none; min-height: 40px; }
