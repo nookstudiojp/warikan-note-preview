@@ -44,7 +44,7 @@ let applyEdit;
 let noticeTimer;
 
 try {
-  if (enabled('share')) sharedGroup = sharedGroupFromUrl();
+  sharedGroup = sharedGroupFromUrl();
 } catch {
   screen.innerHTML = '<h1>共有リンクを開けません</h1><p>リンクを作った人に、もう一度送ってもらってください。</p>';
 }
