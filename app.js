@@ -51,7 +51,7 @@ try {
 
 try {
   const saved = !sharedGroup ? localStorage.getItem(storageKey) : null;
-  const data = saved === null ? [sampleGroup()] : JSON.parse(saved);
+  const data = saved === null ? [] : JSON.parse(saved);
   const storedGroups = Array.isArray(data) ? data : data.groups;
   const storedHistory = Array.isArray(data) ? [] : data.history;
   if (!Array.isArray(storedGroups) || !Array.isArray(storedHistory)) throw new Error();
@@ -80,13 +80,17 @@ function commit(change) {
       group.paidTransfers = group.paidTransfers.filter(key => active.has(key));
     }
   }
+  saveGroups(draft, draftHistory);
+}
+
+function saveGroups(nextGroups, nextHistory) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ groups: draft, history: draftHistory }));
+    localStorage.setItem(storageKey, JSON.stringify({ groups: nextGroups, history: nextHistory }));
   } catch {
     throw new Error('このブラウザに保存できませんでした。');
   }
-  groups = draft;
-  history = draftHistory;
+  groups = nextGroups;
+  history = nextHistory;
 }
 
 const twoDigits = value => String(value).padStart(2, '0');
@@ -134,10 +138,9 @@ function render(focus = false) {
       '', 'tab', view === name ? 'aria-current="page"' : '')).join('');
   if (view === 'groups') {
     screen.innerHTML = (group ? groupHero(group, settlementFor(group)) : `<section class="hero welcome">
-        <p class="welcome-visual" aria-hidden="true">${icon('result')}</p>
-        <h1 tabindex="-1">グループ</h1><p>誰が誰にいくら返すか、<br>すぐ分かる。</p>
+        <h1 tabindex="-1">グループ</h1><p>グループごとに支払いと精算を管理します。</p>
       </section>`) + (group ? memberView(group) : '') + `
-      ${groups.length ? `<div class="bar"><h2>グループ一覧</h2>${button('group-add', '＋ 作成', '', 'primary', 'aria-label="グループを作成"')}</div>
+      ${groups.length ? `<div class="bar"><h2>グループ一覧</h2>${button('group-add', '作成', '', 'primary', 'aria-label="グループを作成"')}</div>
       <div class="group-list">${groups.map(item => `<article class="card">
         <div class="group-details"><span class="group-icon">${icon('groups')}</span><div>
           ${button('open', escape(item.name), item.id, 'title-link')}
@@ -145,13 +148,13 @@ function render(focus = false) {
         </div></div>
         <div class="group-total"><small>支払総額</small> <strong>${yen(settlementFor(item).total)}</strong></div>
         <div class="actions">${enabled('duplicate') ? button('group-duplicate', '複製', item.id) : ''}${button('group-edit', '編集', item.id)}${button('group-delete', '削除', item.id, 'danger')}</div>
-      </article>`).join('')}</div>` : emptyState('groups', '最初のグループを作ろう！', button('group-add', '＋ グループを作成', '', 'primary'))}`;
+      </article>`).join('')}</div>` : emptyState('groups', 'グループがありません。', button('group-add', '作成', '', 'primary'))}`;
   } else if (view === 'history') {
     screen.innerHTML = (group ? groupHero(group, settlementFor(group)) : '') + historyView();
   } else if (!group) {
     screen.innerHTML = `<h1 tabindex="-1">${view === 'manage' ? '支払い管理' : '精算結果'}</h1>
-      ${emptyState(view, groups.length ? '確認したいグループを選ぼう。' : 'まずはグループを作ろう！',
-        groups.length ? button('back', 'グループを選ぶ', '', 'primary') : button('group-add', '＋ グループを作成', '', 'primary'))}`;
+      ${emptyState(view, groups.length ? '対象のグループを選択してください。' : 'グループを作成してください。',
+        groups.length ? button('back', 'グループを選ぶ', '', 'primary') : button('group-add', '作成', '', 'primary'))}`;
   } else {
     const result = settlementFor(group, view === 'result');
     screen.innerHTML = groupHero(group, result) +
@@ -201,7 +204,7 @@ function memberView(group) {
         <p id="member-error" class="field-error" role="alert" hidden></p>
       </form>
       <div class="list">${group.members.map(member => `<div class="item row"><strong>${memberTag(group, member.id)}</strong>
-        ${button('member-edit', '名前を変更', member.id)}</div>`).join('') || '<p class="muted">上の欄に名前を入力して「追加」を押してください。</p>'}</div>
+        ${button('member-edit', '名前を変更', member.id)}</div>`).join('') || '<p class="muted">名前を入力して追加してください。</p>'}</div>
     </section>`;
 }
 
@@ -212,7 +215,7 @@ function manageView(group, result) {
         <strong>${escape(payment.name)} · ${yen(payment.amount)}</strong><br>
         <small>立て替え ${memberTag(group, payment.payer)} ／ 対象 ${payment.participants.map(id => memberTag(group, id)).join('、')}</small>
       </div><div class="actions">${button('payment-edit', '編集', payment.id)}${button('payment-delete', '削除', payment.id, 'danger')}</div></div>`).join('') ||
-      emptyState('manage', group.members.length ? '右下の「＋」から最初の支払いを記録してください。' : '「メンバー管理」で割り勘する人を追加してください。')}</div>
+      emptyState('manage', group.members.length ? '右下の「＋」から支払いを追加してください。' : '「メンバー管理」で割り勘する人を追加してください。')}</div>
     </section>
     ${button('payment-add', '＋', '', 'primary payment-fab', 'aria-label="支払いを追加"' + (group.members.length ? '' : ' disabled'))}
     <section class="panel"><h2>メンバー別の金額</h2>
@@ -257,14 +260,14 @@ function resultView(group, { total, balances, transfers, adjustment }, readOnly 
     ${adjustment && adjustment.amount ? `<p class="rule adjustment"><small>${memberTag(group, adjustment.id, 'さん')}の精算差額を
       ${adjustment.amount > 0 ? '＋' : '−'}${yen(Math.abs(adjustment.amount))}調整</small></p>` : ''}
     <p class="result-total"><small>支払総額</small> <strong>${yen(total)}</strong></p>
-    ${complete ? '<p class="completion" role="status">精算完了！</p>' : ''}
+    ${complete ? '<p class="completion" role="status">精算完了</p>' : ''}
     ${transfers.map((transfer, index) => {
       const settled = paid.has(transferKey(transfer));
       return `<div class="transfer${settled ? ' is-paid' : ''}">
         <span class="sr-only">${escape(transferText(group, transfer))}</span>
         <div class="transfer-route" aria-hidden="true">${memberTag(group, transfer.from, 'さん')}<span class="route-arrow">→</span>${memberTag(group, transfer.to, 'さんへ')}</div>
         <div class="transfer-amount" aria-hidden="true">${transfer.amount.toLocaleString('ja-JP')}<span>円</span></div>
-        ${settled ? '<span class="paid-label">✓ 支払い済み</span>' : ''}
+        ${settled ? '<span class="paid-label">支払い済み</span>' : ''}
         ${readOnly || !enabled('paid') ? '' : button('transfer-paid', settled ? '済みを取り消す' : '支払い済み', String(index), 'pay-toggle',
           'aria-label="' + escape(transferText(group, transfer) + (settled ? 'の支払い済みを取り消す' : 'を支払い済みにする')) + '"')}
       </div>`;
@@ -304,7 +307,7 @@ function historyView() {
           twoDigits(date.getHours()) + ':' + twoDigits(date.getMinutes());
         return `<li><div class="history-meta"><time datetime="${escape(entry.at)}">${time}</time>
           <span>${escape(entry.group)}</span></div><p>${historyMessage(entry)}</p></li>`;
-      }).join('')}</ol></section>` : emptyState('history', '支払いの変更や精算をすると、ここに履歴が残るよ。',
+      }).join('')}</ol></section>` : emptyState('history', '履歴はありません。支払いの変更や精算を記録すると表示されます。',
         button('manage', '支払い画面を開く', '', 'primary'))}`;
 }
 
@@ -656,6 +659,22 @@ settingsButton.addEventListener('click', () => {
 if (sharedGroup) {
   screen.innerHTML = `<p class="context">共有された精算 · 読み取り専用</p><h1>${escape(sharedGroup.name)}</h1>
     ${groupHero(sharedGroup, settlementFor(sharedGroup))}${resultView(sharedGroup, settlementFor(sharedGroup), true)}`;
-} else if (groups) render();
+} else if (groups) {
+  const url = new URL(location.href);
+  if (url.searchParams.get('sample') === '1') {
+    try {
+      const sample = sampleGroup();
+      if (groups.some(group => group.id === sample.id)) sample.id = newId();
+      saveGroups([...groups, sample], history);
+      groupId = sample.id;
+      view = 'result';
+      url.searchParams.delete('sample');
+      window.history.replaceState(null, '', url);
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+  render();
+}
 
 window.addEventListener('hashchange', () => location.reload());
