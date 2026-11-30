@@ -1,7 +1,7 @@
 'use strict';
 
 const cachePrefix = 'nook-warikan-shell-';
-const cacheName = cachePrefix + 'v1';
+const cacheName = cachePrefix + 'v2';
 const shell = [
   './', 'index.html', 'help.html', 'style.css', 'app.js', 'settlement.js',
   'share.js', 'receipt.js', 'result-image.js', 'tutorial.js', 'qr-encoder.js',
