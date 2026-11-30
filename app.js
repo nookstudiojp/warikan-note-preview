@@ -137,7 +137,7 @@ function render(focus = false) {
     button(name, `<span class="tab-icon">${icon(name)}</span><span>${label}</span>`,
       '', 'tab', view === name ? 'aria-current="page"' : '')).join('');
   if (view === 'groups') {
-    screen.innerHTML = (group ? groupHero(group, settlementFor(group)) : `<section class="hero welcome">
+    screen.innerHTML = (group ? groupOverview(group) : `<section class="hero welcome">
         <h1 tabindex="-1">グループ</h1><p>グループごとに支払いと精算を管理します。</p>
       </section>`) + (group ? memberView(group) : '') + `
       ${groups.length ? `<div class="bar"><h2>グループ一覧</h2>${button('group-add', '作成', '', 'primary', 'aria-label="グループを作成"')}</div>
@@ -154,11 +154,15 @@ function render(focus = false) {
   } else if (!group) {
     screen.innerHTML = `<h1 tabindex="-1">${view === 'manage' ? '支払い管理' : '精算結果'}</h1>
       ${emptyState(view, groups.length ? '対象のグループを選択してください。' : 'グループを作成してください。',
-        groups.length ? button('back', 'グループを選ぶ', '', 'primary') : button('group-add', '作成', '', 'primary'))}`;
+        groups.length ? button('back', '選ぶ', '', 'primary', 'aria-label="グループを選ぶ"') : button('group-add', '作成', '', 'primary'))}`;
   } else {
     const result = settlementFor(group, view === 'result');
     screen.innerHTML = groupHero(group, result) +
-      (view === 'manage' ? manageView(group, result) : resultView(group, result));
+      (view === 'manage' ? memberBalances(group, result) + paymentHistoryView(group) : resultView(group, result));
+  }
+  if (group) {
+    screen.insertAdjacentHTML('beforeend', button('payment-add', '＋', '', 'primary payment-fab',
+      'aria-label="支払いを追加"' + (group.members.length ? '' : ' disabled')));
   }
   if (focus) {
     screen.querySelector('h1')?.focus({ preventScroll: true });
@@ -204,25 +208,44 @@ function memberView(group) {
         <p id="member-error" class="field-error" role="alert" hidden></p>
       </form>
       <div class="list">${group.members.map(member => `<div class="item row"><strong>${memberTag(group, member.id)}</strong>
-        ${button('member-edit', '名前を変更', member.id)}</div>`).join('') || '<p class="muted">名前を入力して追加してください。</p>'}</div>
+        ${button('member-edit', '変更', member.id, '', 'aria-label="名前を変更"')}</div>`).join('') || '<p class="muted">名前を入力して追加してください。</p>'}</div>
     </section>`;
 }
 
-function manageView(group, result) {
-  return `    <section class="panel"><div class="bar"><h2>支払い</h2>${button('groups', 'メンバー管理')}</div>
+function groupOverview(group) {
+  const result = settlementFor(group);
+  return groupHero(group, result) +
+    `<section class="overview-settlement" aria-label="精算方法">
+      <h2>精算方法</h2>
+      ${transferCount(result.transfers)}
+      ${result.transfers.map(transfer => `<div class="overview-transfer">
+        <span>${escape(nameOf(group, transfer.from))} → ${escape(nameOf(group, transfer.to))}</span>
+        <strong>${yen(transfer.amount)}</strong>
+      </div>`).join('') || '<p class="muted">送金はありません。</p>'}
+    </section>` + memberBalances(group, result) + paymentHistoryView(group, false);
+}
+
+function transferCount(transfers) {
+  return `<p class="transfer-count">送金<strong>${transfers.length}回</strong>で完了 <small>最大でも人数−1回</small></p>`;
+}
+
+function paymentHistoryView(group, showMembers = true) {
+  return `    <section class="panel"><div class="bar"><h2>支払い履歴</h2>${showMembers ? button('groups', 'メンバー管理') : ''}</div>
       <div class="list">${group.payments.map(payment => `<div class="item row"><div>
         ${payment.registeredDate ? `<time class="payment-date" datetime="${escape(payment.registeredDate)}">${escape(payment.registeredDate.replaceAll('-', '/'))}</time>` : '<span class="payment-date">登録日不明</span>'}
         <strong>${escape(payment.name)} · ${yen(payment.amount)}</strong><br>
         <small>立て替え ${memberTag(group, payment.payer)} ／ 対象 ${payment.participants.map(id => memberTag(group, id)).join('、')}</small>
       </div><div class="actions">${button('payment-edit', '編集', payment.id)}${button('payment-delete', '削除', payment.id, 'danger')}</div></div>`).join('') ||
       emptyState('manage', group.members.length ? '右下の「＋」から支払いを追加してください。' : '「メンバー管理」で割り勘する人を追加してください。')}</div>
-    </section>
-    ${button('payment-add', '＋', '', 'primary payment-fab', 'aria-label="支払いを追加"' + (group.members.length ? '' : ' disabled'))}
-    <section class="panel"><h2>メンバー別の金額</h2>
-      ${result.balances.map(balance => `<div class="balance"><strong>${escape(balance.name)}</strong><div class="balance-data">
+    </section>`;
+}
+
+function memberBalances(group, result) {
+  return `<section class="panel"><h2>メンバー残高</h2>
+      ${result.balances.map(balance => `<div class="balance"><strong>${memberTag(group, balance.id)}</strong><div class="balance-data">
         <div><small>立て替え額</small>${yen(balance.paid)}</div>
         <div><small>負担額</small>${yen(balance.share)}</div>
-        <div><small>${balance.net > 0 ? '受取額' : balance.net < 0 ? '支払額' : '差額'}</small>${yen(Math.abs(balance.net))}</div>
+        <div><small>${balance.net > 0 ? '受け取る' : balance.net < 0 ? '支払う' : '差額なし'}</small>${yen(Math.abs(balance.net))}</div>
       </div></div>`).join('') || '<p class="muted">メンバーを登録すると金額が表示されます。</p>'}
       <p class="rule"><small>${enabled('weights') ? '負担は指定した割合に応じて割ります。' : '負担は対象者で均等に割ります。'}割り切れない場合は、対象者の登録が早い順に、余りを1円ずつ割り当てます。</small></p>
     </section>`;
@@ -260,6 +283,7 @@ function resultView(group, { total, balances, transfers, adjustment }, readOnly 
     ${adjustment && adjustment.amount ? `<p class="rule adjustment"><small>${memberTag(group, adjustment.id, 'さん')}の精算差額を
       ${adjustment.amount > 0 ? '＋' : '−'}${yen(Math.abs(adjustment.amount))}調整</small></p>` : ''}
     <p class="result-total"><small>支払総額</small> <strong>${yen(total)}</strong></p>
+    ${transferCount(transfers)}
     ${complete ? '<p class="completion" role="status">精算完了</p>' : ''}
     ${transfers.map((transfer, index) => {
       const settled = paid.has(transferKey(transfer));
@@ -348,6 +372,7 @@ function editPayment(group, payment) {
         ${[[2, '1人分'], [4, '2人分'], [1, '0.5人分']].map(([value, label]) =>
           `<option value="${value}" ${value === weight ? 'selected' : ''}>${label}</option>`).join('')}</select>` : ''}</div>`;
     }).join('')}</fieldset>
+    <div class="payment-preview" id="payment-preview" aria-live="polite"></div>
     ${enabled('receipt') ? `<details class="receipt"><summary>レシート画像から金額を読む</summary>
       <label class="field">レシート画像<input id="receipt-file" type="file" accept="image/*"></label>
       <p id="receipt-status" role="status">読み取った金額を確認してから保存してください。</p>
@@ -371,6 +396,29 @@ function editPayment(group, payment) {
       paymentHistory(entries, selected, updated, payment ? '編集' : '追加', now);
     });
   });
+  updatePaymentPreview();
+}
+
+function updatePaymentPreview() {
+  const preview = fields.querySelector('#payment-preview');
+  if (!preview) return;
+
+  const group = groups.find(item => item.id === groupId);
+  const data = new FormData(form);
+  const amount = Number(data.get('amount'));
+  const participants = data.getAll('participant');
+  if (!Number.isSafeInteger(amount) || amount < 1 || !participants.length) {
+    preview.textContent = '金額を入力し、負担する人を選択してください。';
+    return;
+  }
+
+  const weights = enabled('weights') ? Object.fromEntries(group.members.map(({ id }, index) =>
+    [id, Number(data.get('weight-' + index) ?? 2)])) : undefined;
+  const payment = { amount, participants, payer: data.get('payer'), weights };
+  const { balances } = calculate({ members: group.members, payments: [payment] });
+  preview.innerHTML = '<strong>1人あたりの負担額</strong>' +
+    balances.filter(({ id }) => participants.includes(id)).map(({ name, share }) =>
+      `<div><span>${escape(name)}</span><strong>${yen(share)}</strong></div>`).join('');
 }
 
 function copyResult(group) {
@@ -513,6 +561,7 @@ let receiptRequest = 0;
 function applyReceiptAmount(amount) {
   form.elements.namedItem('amount').value = amount;
   fields.querySelector('#receipt-review').checked = false;
+  updatePaymentPreview();
 }
 
 form.addEventListener('change', async event => {
@@ -520,6 +569,7 @@ form.addEventListener('change', async event => {
   if (control.name === 'participant' && enabled('weights')) {
     form.elements.namedItem('weight-' + control.dataset.weight).disabled = !control.checked;
   }
+  if (control.name === 'participant' || control.name.startsWith('weight-')) updatePaymentPreview();
   if (control.id !== 'receipt-file' || !enabled('receipt')) return;
   const file = control.files[0];
   const request = ++receiptRequest;
@@ -559,6 +609,7 @@ form.addEventListener('click', event => {
   if (choice) applyReceiptAmount(Number(choice.dataset.id));
 });
 form.addEventListener('input', event => {
+  if (event.target.name === 'amount') updatePaymentPreview();
   if (event.target.name === 'amount' && fields.querySelector('#receipt-review')?.required) {
     fields.querySelector('#receipt-review').checked = false;
   }
