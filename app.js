@@ -233,7 +233,7 @@ function paymentHistoryView(group, showMembers = true) {
   return `    <section class="panel"><div class="bar"><h2>支払い履歴</h2>${showMembers ? button('groups', 'メンバー管理') : ''}</div>
       <div class="list">${group.payments.map(payment => `<div class="item row"><div>
         ${payment.registeredDate ? `<time class="payment-date" datetime="${escape(payment.registeredDate)}">${escape(payment.registeredDate.replaceAll('-', '/'))}</time>` : '<span class="payment-date">登録日不明</span>'}
-        <strong>${escape(payment.name)} · ${yen(payment.amount)}</strong><br>
+        <strong>${escape(payment.name)}</strong> · <span class="payment-amount">${yen(payment.amount)}</span><br>
         <small>立て替え ${memberTag(group, payment.payer)} ／ 対象 ${payment.participants.map(id => memberTag(group, id)).join('、')}</small>
       </div><div class="actions">${button('payment-edit', '編集', payment.id)}${button('payment-delete', '削除', payment.id, 'danger')}</div></div>`).join('') ||
       emptyState('manage', group.members.length ? '右下の「＋」から支払いを追加してください。' : '「メンバー管理」で割り勘する人を追加してください。')}</div>

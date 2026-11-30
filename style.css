@@ -38,30 +38,30 @@ button:disabled { opacity: .5; cursor: default; }
 .wrap { width: calc(100% - 2rem); margin-inline: auto; }
 .top { padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid var(--line); background: var(--paper); }
 .brand { display: flex; align-items: center; gap: .58rem; min-height: 68px; }
-.brand strong { font-weight: 900; }
+.brand strong { font-weight: 600; }
 .mark {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
   background: var(--ink);
-  color: var(--lime);
+  color: var(--ink);
   border-radius: 13px;
   font-size: 1.2rem;
-  font-weight: 950;
+  font-weight: 600;
 }
-.studio { margin-left: auto; color: var(--muted); font-size: .75rem; font-weight: 800; }
+.studio { margin-left: auto; color: var(--muted); font-size: .75rem; font-weight: 600; }
 main { padding: 1.25rem 0 calc(110px + env(safe-area-inset-bottom, 0px)); }
 h1, h2, p { margin-top: 0; }
 h1 {
   margin-bottom: .65rem;
   font-size: clamp(2rem, 8vw, 2.9rem);
-  font-weight: 950;
+  font-weight: 600;
   letter-spacing: -.025em;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-h2 { margin-bottom: .7rem; font-size: 1.12rem; font-weight: 900; }
+h2 { margin-bottom: .7rem; font-size: 1.12rem; font-weight: 600; }
 .hero {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -74,7 +74,7 @@ h2 { margin-bottom: .7rem; font-size: 1.12rem; font-weight: 900; }
 .bar, .actions, .row { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
 .bar, .row { justify-content: space-between; }
 .bar h2, .row p { margin: 0; }
-.primary { background: var(--lime); border-color: var(--lime); }
+.primary { background: transparent; border: 1.5px solid var(--ink); border-radius: 999px; }
 .card, .panel, .empty {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -117,18 +117,18 @@ small { font-size: .875rem; }
   color: var(--cream);
   border-radius: 99px;
   font-size: .875rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 .total {
   font-size: clamp(2.55rem, 11vw, 4.1rem);
-  font-weight: 950;
+  font-weight: 600;
   line-height: 1.1;
   margin: 0;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.045em;
 }
-.hero > span { font-weight: 800; }
+.hero > span { font-weight: 600; }
 .card div, .row > div, .row strong { min-width: 0; overflow-wrap: anywhere; }
 .list { display: grid; margin-top: .7rem; }
 .item { border-top: 1px solid var(--line); padding: .45rem 0; }
@@ -139,19 +139,19 @@ small { font-size: .875rem; }
   gap: .4rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  font-weight: 850;
+  font-weight: 600;
 }
 .balance-data small { display: block; font-weight: 600; }
 .rule { margin: .65rem 0 0; line-height: 1.6; }
 .result-total { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
-.result-total strong { font-size: 1.45rem; font-weight: 900; overflow-wrap: anywhere; min-width: 0; }
+.result-total strong { font-size: 1.45rem; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .transfer {
   position: relative;
   margin: 0 0 1.45rem;
   padding: 1.65rem 1rem 1.4rem;
   text-align: center;
   border-radius: 16px;
-  background: var(--lime);
+  background: var(--cream);
   box-shadow: var(--shadow);
 }
 .transfer-route {
@@ -160,7 +160,7 @@ small { font-size: .875rem; }
   align-items: center;
   gap: .5rem;
   font-size: clamp(1.2rem, 5.6vw, 1.8rem);
-  font-weight: 900;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .route-arrow {
@@ -170,11 +170,11 @@ small { font-size: .875rem; }
   height: 42px;
   border-radius: 50%;
   background: var(--ink);
-  color: var(--lime);
+  color: var(--ink);
 }
 .transfer-amount {
   font-size: clamp(3.1rem, 15vw, 5.3rem);
-  font-weight: 950;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
@@ -182,7 +182,7 @@ small { font-size: .875rem; }
 }
 .transfer-amount span { font-size: .43em; margin-left: .15em; }
 .copy { margin-top: 1.7rem; }
-.copy button { width: 100%; min-height: 56px; background: var(--ink); color: var(--lime); border: 0; }
+.copy button { width: 100%; min-height: 56px; }
 .empty { text-align: center; padding: 1.35rem .8rem; }
 .empty-icon { margin: 0 auto .65rem; }
 .empty p { margin: 0; font-weight: 750; }
@@ -216,7 +216,7 @@ small { font-size: .875rem; }
   font-size: .78rem;
 }
 .tab-icon { display: grid; place-items: center; min-width: 56px; height: 34px; border-radius: 99px; }
-.tab[aria-current="page"] { color: var(--ink); font-weight: 900; }
+.tab[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .tab[aria-current="page"] .tab-icon { background: var(--cream); }
 dialog {
   width: min(440px, 100% - 1.5rem);
@@ -283,7 +283,7 @@ dialog .actions { justify-content: flex-end; }
 .breakdown { margin-top: 1rem; }
 .comparison { display: grid; gap: .42rem; }
 .comparison-row > div { display: flex; gap: .4rem; justify-content: space-between; flex-wrap: wrap; font-size: .875rem; }
-.comparison-row strong { margin-inline-start: auto; text-align: right; font-size: 1.05rem; font-weight: 850; overflow-wrap: anywhere; }
+.comparison-row strong { margin-inline-start: auto; text-align: right; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
 .comparison-row meter {
   display: block;
   width: 100%;
@@ -305,7 +305,7 @@ dialog .actions { justify-content: flex-end; }
 .history-list li:last-child { padding-bottom: 0; }
 .history-list p { margin: .35rem 0 0; }
 .history-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem .6rem; font-size: .85rem; }
-.history-meta time { font-weight: 850; font-variant-numeric: tabular-nums; }
+.history-meta time { font-weight: 600; font-variant-numeric: tabular-nums; }
 .history-meta span { padding: .15rem .55rem; border-radius: 99px; background: var(--cream); }
 [hidden] { display: none !important; }
 .avatar {
@@ -324,10 +324,10 @@ dialog .actions { justify-content: flex-end; }
 .settings { margin: 0 0 1rem; }
 .settings .field { margin-bottom: .4rem; }
 .adjustment { margin-bottom: .55rem; }
-.completion { padding: .65rem .85rem; border-radius: 18px; background: var(--cream); color: var(--ink); font-weight: 900; }
+.completion { padding: .65rem .85rem; border-radius: 18px; background: var(--cream); color: var(--ink); font-weight: 600; }
 .is-paid { background: #eaf4c9; }
 .pay-toggle, .paid-label { margin-top: .5rem; font-size: .85rem; }
-.paid-label { margin-inline-end: .4rem; font-weight: 850; }
+.paid-label { margin-inline-end: .4rem; font-weight: 600; }
 .weight-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem; }
 .weight-row select { min-height: 44px; width: auto; margin: .25rem 0; }
 .receipt { margin-bottom: .85rem; }
@@ -415,11 +415,11 @@ body { background: var(--cream); }
   gap: .6rem;
   padding: .85rem 1rem;
   margin-top: .5rem;
-  background: var(--lime);
+  background: var(--cream);
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
-.overview-transfer strong { font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 900; }
+.overview-transfer strong { font-size: clamp(1.3rem, 6vw, 2rem); font-weight: 600; }
 .transfer-count { margin: .55rem 0 .75rem; }
 .transfer-count small { display: inline-block; margin-inline-start: .45rem; }
 .payment-preview { margin: .75rem 0 1rem; padding: .75rem; background: var(--cream); border-radius: 8px; }
@@ -446,19 +446,25 @@ button.tab[aria-current="page"] .tab-icon { background: #eee9df; }
 .group-hero { border: 0; padding: 0; margin: 0 0 20px; }
 .group-hero h1 { font-size: 1rem; color: var(--muted); letter-spacing: .1em; }
 .hero-metrics > div { padding: 0; }
-.hero-metrics span, .result-total small, .balance-data small {
+.hero-metrics span, .result-total small, .group-total small, .balance-data small, .comparison-row span {
   color: var(--muted);
   font-size: 12px;
   letter-spacing: .15em;
 }
-.hero-metrics strong, .result-total strong, .transfer-amount, .overview-transfer strong {
+.hero-metrics strong, .result-total strong, .transfer-amount, .overview-transfer strong,
+.group-total strong, .balance-data > div, .comparison-row strong,
+.payment-preview > div > strong, .payment-amount {
   font-size: var(--amount-size);
   font-weight: 300;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
-.overview-settlement, .results { border-top: 2px solid var(--lime); padding-top: 20px; }
-.overview-transfer, .transfer { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+
+.overview-transfer, .transfer { padding: .65rem 0; border-bottom: 1px solid var(--line); background: var(--cream); }
+.overview-transfer:first-of-type, .transfer:not(.transfer ~ .transfer) {
+  border-top: 2px solid var(--lime);
+  padding-top: 20px;
+}
 .overview-transfer { grid-template-columns: 1fr; gap: .25rem; }
 .transfer-route { display: flex; flex-wrap: wrap; font-size: 1rem; font-weight: 600; }
 .route-arrow { width: auto; height: auto; background: transparent; color: var(--ink); }
@@ -475,3 +481,5 @@ button.tab[aria-current="page"] .tab-icon { background: #eee9df; }
   font-size: 1rem;
 }
 .payment-fab:active:not(:disabled) { transform: translate(-50%, 1px); }
+
+.wrap h1, .wrap h2, dialog h2, .brand strong { font-weight: 600; }
